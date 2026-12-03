@@ -1,0 +1,68 @@
+{% extends 'devices/base.html' %}
+
+{% block title %}Overview | NetPulse{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">NETWORK OPERATIONS</p>
+    <h1>Network overview</h1>
+    <p class="page-description">A current view of registered infrastructure and service status.</p>
+  </div>
+  <a class="button button-primary" href="{% url 'admin:devices_device_add' %}">Add device <span aria-hidden="true">+</span></a>
+</section>
+
+<section class="metric-grid" aria-label="Device summary">
+  <article class="metric-card metric-card-total">
+    <p class="metric-label">Total devices</p>
+    <p class="metric-value">{{ total_devices }}</p>
+    <p class="metric-note">Registered in inventory</p>
+  </article>
+  <article class="metric-card metric-card-online">
+    <p class="metric-label">Online</p>
+    <p class="metric-value">{{ online_devices }}</p>
+    <p class="metric-note">Currently reporting online</p>
+  </article>
+  <article class="metric-card metric-card-offline">
+    <p class="metric-label">Offline</p>
+    <p class="metric-value">{{ offline_devices }}</p>
+    <p class="metric-note">Requires attention</p>
+  </article>
+  <article class="metric-card metric-card-locations">
+    <p class="metric-label">Locations</p>
+    <p class="metric-value">{{ location_count }}</p>
+    <p class="metric-note">Distinct sites represented</p>
+  </article>
+</section>
+
+<section class="content-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">LATEST CHANGES</p>
+      <h2>Recently registered devices</h2>
+    </div>
+    <a class="text-link" href="{% url 'devices:device-list' %}">View inventory <span aria-hidden="true">&gt;</span></a>
+  </div>
+  <div class="recent-list">
+    {% for device in recent_devices %}
+      <div class="recent-row">
+        <div class="device-initial" aria-hidden="true">{{ device.device_name|first|upper }}</div>
+        <div class="recent-device">
+          <strong>{{ device.device_name }}</strong>
+          <span>{{ device.device_id }} <span class="separator">/</span> {{ device.device_type }}</span>
+        </div>
+        <span class="status-pill{% if device.status == 'Online' %} status-online{% else %} status-offline{% endif %}">
+          <span class="status-dot" aria-hidden="true"></span>{{ device.status }}
+        </span>
+        <span class="recent-location">{{ device.location }}</span>
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        <span class="empty-mark" aria-hidden="true">-</span>
+        <h3>No devices registered</h3>
+        <p>Add a device to begin tracking network inventory.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
